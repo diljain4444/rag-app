@@ -277,13 +277,17 @@ st.markdown("</div>", unsafe_allow_html=True)
 
 
 # ── API call ──────────────────────────────────────────────────────────────────
+# ── API call ──────────────────────────────────────────────────────────────────
 if submit and uploaded_file and query.strip():
     st.session_state.error = None
     with st.spinner("🔍 Searching through your document..."):
         try:
+            # Reset file pointer before reading
+            uploaded_file.seek(0)
+            
             response = requests.post(
                 "http://localhost:8000/ask",
-                files={"file": (uploaded_file.name, uploaded_file.getvalue())},
+                files={"file": (uploaded_file.name, uploaded_file.read(), uploaded_file.type)},
                 data={"query": query},
                 timeout=150,
             )
@@ -292,10 +296,9 @@ if submit and uploaded_file and query.strip():
             else:
                 st.session_state.error = f"Server returned {response.status_code}: {response.text}"
         except requests.exceptions.ConnectionError:
-            st.session_state.error = "❌ Could not connect to backend at https://simple-rag-ipl3.onrender.com — is your FastAPI server running?"
+            st.session_state.error = "❌ Could not connect to backend!"
         except Exception as e:
             st.session_state.error = f"❌ Unexpected error: {str(e)}"
-
 
 # ── Answer display ────────────────────────────────────────────────────────────
 st.markdown('<div class="question-card" style="margin-top:0.5rem;">', unsafe_allow_html=True)
