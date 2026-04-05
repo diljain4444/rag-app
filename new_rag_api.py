@@ -1,7 +1,7 @@
 from fastapi import FastAPI, File, UploadFile, Form
 from dotenv import load_dotenv
 load_dotenv()
-
+from fastapi.middleware.cors import CORSMiddleware
 import os
 import tempfile
 from langchain_community.vectorstores import FAISS
@@ -12,6 +12,16 @@ from new_rag_back import preprocess, workflow, embedding
 
 app = FastAPI()
 
+# ← ADD THIS
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+@app.get("/")
+def health():
+    return {"status": "ok"}
 
 @app.post("/ask")
 async def ask(file: UploadFile = File(...), query: str = Form(...)):
@@ -37,8 +47,8 @@ async def ask(file: UploadFile = File(...), query: str = Form(...)):
         result = workflow.invoke({
             "query": query,
             "retriever": retriever,
-            "bm25": bm25
-        })
+            "bm25": bm25,
+        },config={"configurable": {"thread_id": "1"}})
 
         return {"answer": result["answer"]}
 
