@@ -263,5 +263,5 @@ graph.add_edge("multi_query_retrival", "merging")
 graph.add_edge("merging", "re_ranking")
 graph.add_edge("re_ranking", "context_builder")
 graph.add_edge("context_builder", "answer_generator")
-checkpointer=InMemorySaver()
-workflow = graph.compile(checkpointer=checkpointer)
+
+workflow = graph.compile()
