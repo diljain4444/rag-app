@@ -1,6 +1,7 @@
 import streamlit as st
 import requests
-
+st.config.set_option("server.enableXsrfProtection", False)
+st.config.set_option("server.enableCORS", False)
 # ── Page config ────────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="RAG DOCUMENT Q&A",
