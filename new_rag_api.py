@@ -48,7 +48,7 @@ async def ask(file: UploadFile = File(...), query: str = Form(...)):
             "query": query,
             "retriever": retriever,
             "bm25": bm25,
-        },config={"configurable": {"thread_id": "1"}})
+        })
 
         return {"answer": result["answer"]}
 
